@@ -66,7 +66,12 @@ class ExodusConnector(phantom.BaseConnector):
                 base_url = f"{base_url}/"
             url = f"{base_url}{endpoint}"
             self.__print(url, True)
-            response = phantom.requests.get(url, headers=headers, verify=self.get_config().get("verify_server_cert", True), timeout=30)
+            response = phantom.requests.get(
+                url,
+                headers=headers,
+                verify=self.get_config().get("verify_server_cert", True),
+                timeout=30,
+            )
             content = json.loads(response.text)
             code = response.status_code
             if code == 200:
@@ -102,7 +107,11 @@ class ExodusConnector(phantom.BaseConnector):
             self.__print(url, True)
             data = json.dumps(dictionary)
             response = phantom.requests.post(
-                url, headers=headers, data=data, verify=self.get_config().get("verify_server_cert", True), timeout=30
+                url,
+                headers=headers,
+                data=data,
+                verify=self.get_config().get("verify_server_cert", True),
+                timeout=30,
             )
             content = response.text
             code = response.status_code
@@ -166,7 +175,9 @@ class ExodusConnector(phantom.BaseConnector):
         try:
             watermark = str(current_state["function_watermark"])
         except:
-            self.__print("Exception thrown while reading in function cache. Resetting cf states", True)
+            self.__print(
+                "Exception thrown while reading in function cache. Resetting cf states", True
+            )
         function_endpoint = (
             "rest/custom_function"
             f"?_filter_scm={repo_id}"
@@ -186,7 +197,10 @@ class ExodusConnector(phantom.BaseConnector):
                 current_state["function_watermark"] = 0
             if watermark is None or watermark == "":
                 watermark = 0
-            if current_state["function_watermark"] is None or current_state["function_watermark"] == "":
+            if (
+                current_state["function_watermark"] is None
+                or current_state["function_watermark"] == ""
+            ):
                 current_state["function_watermark"] = 0
         else:
             current_state["function_watermark"] = 0
@@ -202,7 +216,9 @@ class ExodusConnector(phantom.BaseConnector):
             old_cache = current_state["playbook_cache"]
         except:
             self.__print("Exception thrown while reading in cache. Resetting app states", True)
-        playbook_url = f'rest/playbook?_filter_scm={repo_id}&_filter_tags__contains="prod"&page_size=0'
+        playbook_url = (
+            f'rest/playbook?_filter_scm={repo_id}&_filter_tags__contains="prod"&page_size=0'
+        )
         playbook_data = self._get_source_rest_data(playbook_url)
         new_cache = self._build_playbook_id_cache(playbook_data)
         current_state["playbook_cache"] = new_cache
@@ -249,7 +265,10 @@ class ExodusConnector(phantom.BaseConnector):
     def _create_function_artifact(self, function_json):
         self.__print(f"_create_function_artifact(): {datetime.datetime.now()}", True)
         artifact = {
-            "cef": {"custom_function_name": function_json["name"], "custom_function_id": function_json["id"]},
+            "cef": {
+                "custom_function_name": function_json["name"],
+                "custom_function_id": function_json["id"],
+            },
             "label": "custom_function",
             "name": function_json["name"],
             "source_data_identifier": f"Exodus-{datetime.datetime.now()}-{function_json['id']}",
@@ -309,7 +328,13 @@ class ExodusConnector(phantom.BaseConnector):
     def _create_approval_container(self, artifacts):
         self.__print(f"_create_approval_container(): {datetime.datetime.now()}", True)
         endpoint = "rest/container"
-        container = {"artifacts": artifacts, "data": {}, "label": "exodus", "name": "Prod Request", "container_type": "default"}
+        container = {
+            "artifacts": artifacts,
+            "data": {},
+            "label": "exodus",
+            "name": "Prod Request",
+            "container_type": "default",
+        }
         try:
             tenant = self.get_config()["source_tenant_id"]
             if self.get_config()["source_tenant_id"] is not None:
@@ -327,9 +352,7 @@ class ExodusConnector(phantom.BaseConnector):
         except:
             pass
         if tenant is not None:
-            endpoint = (
-                f'rest/container?_exclude_status=3&_filter_label="exodus"&_filter_tenant={self.get_config()["source_tenant_id"]}&page_size=0'
-            )
+            endpoint = f'rest/container?_exclude_status=3&_filter_label="exodus"&_filter_tenant={self.get_config()["source_tenant_id"]}&page_size=0'
         else:
             endpoint = 'rest/container?_exclude_status=3&_filter_label="exodus"'
         containers = self._get_source_rest_data(endpoint)
@@ -442,7 +465,12 @@ class ExodusConnector(phantom.BaseConnector):
             filepath = f"/tmp/exported_function_{object_id}.tgz"
         response = None
         try:
-            response = phantom.requests.get(file_url, headers=headers, verify=self.get_config().get("verify_server_cert", True), timeout=30)
+            response = phantom.requests.get(
+                file_url,
+                headers=headers,
+                verify=self.get_config().get("verify_server_cert", True),
+                timeout=30,
+            )
         except Exception as e:
             self.__print(e, False)
         try:
@@ -485,7 +513,11 @@ class ExodusConnector(phantom.BaseConnector):
             else:
                 body["custom_function"] = str(encoded, "utf-8")
             resp = phantom.requests.post(
-                post_url, json=body, headers=headers, verify=self.get_config().get("verify_server_cert", True), timeout=30
+                post_url,
+                json=body,
+                headers=headers,
+                verify=self.get_config().get("verify_server_cert", True),
+                timeout=30,
             )
             if 199 < resp.status_code < 300:
                 self.__print(f"SUCCESS: {json.loads(resp.text)['message']}", True)
@@ -582,7 +614,9 @@ class ExodusConnector(phantom.BaseConnector):
         self.debug_print("polling")
         ignore_playbooks = self._swap_playbook_cache(self.get_config()["source_dev_repo_id"])
         min_function_id = self._swap_function_cache(self.get_config()["source_dev_repo_id"])
-        candidate_playbooks = self._get_playbooks(self.get_config()["source_dev_repo_id"], ignore_playbooks)
+        candidate_playbooks = self._get_playbooks(
+            self.get_config()["source_dev_repo_id"], ignore_playbooks
+        )
         for candidate in candidate_playbooks:
             artifacts = []
             artifacts.append(self._create_playbook_artifact(candidate))
@@ -594,7 +628,9 @@ class ExodusConnector(phantom.BaseConnector):
                     artifacts.append(self._create_asset_artifact(asset))
             container = self._create_approval_container(artifacts)
         self.debug_print("getting function details")
-        candidate_functions = self._get_functions(self.get_config()["source_dev_repo_id"], min_function_id)
+        candidate_functions = self._get_functions(
+            self.get_config()["source_dev_repo_id"], min_function_id
+        )
         if candidate_functions:
             for candidate in candidate_functions:
                 artifacts = []
@@ -605,13 +641,21 @@ class ExodusConnector(phantom.BaseConnector):
             if self._is_container_approved(container["id"]):
                 for asset in self._get_asset_artifacts(container["id"]):
                     if not self._migrate_asset(asset["cef"]["asset_name"]):
-                        self._add_comment(container["id"], "Failed to migrate asset. Does it still exist?")
+                        self._add_comment(
+                            container["id"], "Failed to migrate asset. Does it still exist?"
+                        )
                 for playbook in self._get_playbook_artifacts(container["id"]):
                     if not self._migrate_playbook(playbook["cef"]["playbook_id"]):
-                        self._add_comment(container["id"], "Failed to export playbook. Has it been updated since this request?")
+                        self._add_comment(
+                            container["id"],
+                            "Failed to export playbook. Has it been updated since this request?",
+                        )
                 for function in self._get_function_artifacts(container["id"]):
                     if not self._migrate_function(function["cef"]["custom_function_id"]):
-                        self._add_comment(container["id"], "Failed to export custom function. Has it been updated since this request?")
+                        self._add_comment(
+                            container["id"],
+                            "Failed to export custom function. Has it been updated since this request?",
+                        )
                 self._resolve_container(container)
 
         self.set_status(phantom.APP_SUCCESS)
