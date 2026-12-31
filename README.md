@@ -1,7 +1,7 @@
 # Exodus
 
 Publisher: Mhike <br>
-Connector Version: 2.0.0 <br>
+Connector Version: 2.0.1 <br>
 Product Vendor: Mhike <br>
 Product Name: Exodus <br>
 Minimum Product Version: 7.0.0
