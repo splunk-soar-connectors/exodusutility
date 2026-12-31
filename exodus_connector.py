@@ -368,10 +368,7 @@ class ExodusConnector(phantom.BaseConnector):
             '&_filter_source_data_identifier__endswith="validated"'
         )
         approvals = self._get_source_rest_data(endpoint)
-        if approvals["count"] != 0:
-            return True
-        else:
-            return False
+        return bool(approvals["count"] != 0)
 
     def _get_asset_artifacts(self, container_id):
         self.__print(f"_get_asset_artifacts: {datetime.datetime.now()}", True)
@@ -436,10 +433,7 @@ class ExodusConnector(phantom.BaseConnector):
                 else:
                     new_asset[param] = asset[param]
         uri = "rest/asset"
-        if self._post_target_rest_data(uri, new_asset):
-            return True
-        else:
-            return False
+        return bool(self._post_target_rest_data(uri, new_asset))
 
     def _update_source_repository(self):
         try:
