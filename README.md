@@ -4,7 +4,7 @@ Publisher: Mhike <br>
 Connector Version: 2.0.0 <br>
 Product Vendor: Mhike <br>
 Product Name: Exodus <br>
-Minimum Product Version: 4.9.0
+Minimum Product Version: 7.0.0
 
 The Exodus app manages various operations used in migrating content from dev to prod
 

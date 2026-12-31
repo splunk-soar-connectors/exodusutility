@@ -11,11 +11,11 @@
     "product_vendor": "Mhike",
     "product_name": "Exodus",
     "product_version_regex": ".*",
-    "min_phantom_version": "4.9.0",
+    "min_phantom_version": "7.0.0",
     "logo": "logo_exodus.svg",
     "logo_dark": "logo_exodus_dark.svg",
     "license": "Copyright (c) Mhike, 2022-2026",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "contributors": [
         {
             "name": "Mhike"
@@ -164,9 +164,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": []
-    },
     "pip313_dependencies": {
         "wheel": []
     }
