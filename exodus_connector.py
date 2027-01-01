@@ -32,12 +32,12 @@ class ExodusConnector(phantom.BaseConnector):
         print_debug = False
         try:
             print_debug = self.get_config()["debug"]
-        except:
+        except BaseException:
             pass
         message = "Failed to cast message to string"
         try:
             message = str(value)
-        except:
+        except BaseException:
             pass
         if is_debug and not print_debug:
             return
@@ -83,7 +83,7 @@ class ExodusConnector(phantom.BaseConnector):
                     return content
             else:
                 return None
-        except:
+        except BaseException:
             return None
 
     def _get_source_rest_data(self, endpoint):
@@ -124,7 +124,7 @@ class ExodusConnector(phantom.BaseConnector):
                     return content
             else:
                 return None
-        except:
+        except BaseException:
             return None
 
     def _post_source_rest_data(self, endpoint, dictionary):
@@ -174,7 +174,7 @@ class ExodusConnector(phantom.BaseConnector):
         watermark = None
         try:
             watermark = str(current_state["function_watermark"])
-        except:
+        except BaseException:
             self.__print(
                 "Exception thrown while reading in function cache. Resetting cf states", True
             )
@@ -193,7 +193,7 @@ class ExodusConnector(phantom.BaseConnector):
             try:
                 for function in function_data:
                     current_state["function_watermark"] = function["id"]
-            except:
+            except BaseException:
                 current_state["function_watermark"] = 0
             if watermark is None or watermark == "":
                 watermark = 0
@@ -214,7 +214,7 @@ class ExodusConnector(phantom.BaseConnector):
         old_cache = None
         try:
             old_cache = current_state["playbook_cache"]
-        except:
+        except BaseException:
             self.__print("Exception thrown while reading in cache. Resetting app states", True)
         playbook_url = (
             f'rest/playbook?_filter_scm={repo_id}&_filter_tags__contains="prod"&page_size=0'
@@ -339,7 +339,7 @@ class ExodusConnector(phantom.BaseConnector):
             tenant = self.get_config()["source_tenant_id"]
             if self.get_config()["source_tenant_id"] is not None:
                 container["tenant_id"] = str(tenant)
-        except:
+        except BaseException:
             pass
         self._post_source_rest_data(endpoint, container)
         return True
@@ -349,7 +349,7 @@ class ExodusConnector(phantom.BaseConnector):
         tenant = None
         try:
             tenant = self.get_config()["source_tenant_id"]
-        except:
+        except BaseException:
             pass
         if tenant is not None:
             endpoint = f'rest/container?_exclude_status=3&_filter_label="exodus"&_filter_tenant={self.get_config()["source_tenant_id"]}&page_size=0'
@@ -442,7 +442,7 @@ class ExodusConnector(phantom.BaseConnector):
                 uri = f"rest/scm/{self.get_config()['source_prod_repo_id']}"
                 body = {"pull": True, "force": True}
                 self._post_source_rest_data(uri, body)
-        except:
+        except BaseException:
             pass
 
     def _export_tgz(self, type, object_id):
